@@ -42,5 +42,6 @@ describe('local store', () => {
 describe('supabase store', () => {
   it('needs its env before connecting', async () => {
     await expect(createSupabaseStore({}).list('fields')).rejects.toThrow(/SUPABASE_URL/);
+    await expect(createSupabaseStore({ url: 'https://x.supabase.co', publishableKey: 'pk' }).list('fields')).rejects.toThrow(/FARMOS_DB_KEY/);
   });
 });
