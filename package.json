@@ -1,0 +1,32 @@
+{
+  "name": "margin-marksman-farm-os",
+  "version": "0.1.0",
+  "description": "Client-ready farm operations system by NW AG STRATEGY and MARGIN MARKSMAN.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "setup": "node scripts/setup-client.mjs",
+    "check": "node scripts/check-config.mjs",
+    "hash-password": "node scripts/hash-password.mjs",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.119.2",
+    "leaflet": "1.9.4",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

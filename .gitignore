@@ -1,0 +1,10 @@
+node_modules/
+.next/
+# Secrets and client data never go in git
+.env*
+!.env.example
+config/client.config.json
+data/*
+!data/.gitkeep
+*.pem
+*.key

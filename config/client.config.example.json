@@ -1,0 +1,33 @@
+{
+  "$comment": "Copy to config/client.config.json (git-ignored) or run `npm run setup`. No passwords, tokens or keys here: those go in .env.local.",
+  "client": {
+    "farmName": "",
+    "operator": "",
+    "advisor": "NW AG STRATEGY",
+    "timezone": "America/Los_Angeles",
+    "units": "imperial",
+    "contactEmail": "",
+    "deliveryLocations": []
+  },
+  "modules": {
+    "procurement": true,
+    "irrigation": true,
+    "map": true
+  },
+  "procurement": {
+    "currency": "USD"
+  },
+  "irrigation": {
+    "managementAllowedDepletion": 0.5,
+    "maxApplicationPerPassIn": 1.0,
+    "systemEfficiency": 0.85,
+    "defaultAwcInPerFt": 1.5,
+    "defaultRootZoneFt": 2,
+    "alfalfaToGrassRatio": 1.2
+  },
+  "map": {
+    "center": [44.0, -116.0],
+    "zoom": 11,
+    "basemap": "esri-imagery"
+  }
+}
