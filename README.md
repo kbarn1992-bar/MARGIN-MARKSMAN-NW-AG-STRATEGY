@@ -9,14 +9,16 @@ or pulls fields from Agworld.
 
 No client data ships in this repo. Logins and keys live only in the server's environment.
 
-| Module                | What it does                                                                                                                                                                                                                                                                                                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Client setup**      | `npm run setup` asks for the client profile, operator password, storage, irrigation system and Agworld token, and writes them to git-ignored files. The Setup page shows what's set and tests each connection.                                                                                                                                                      |
-| **Storage**           | `local` (JSON files on one always-on machine) or `supabase` (hosted Postgres). Same app either way.                                                                                                                                                                                                                                                                 |
-| **Input procurement** | The AIO bid format: season bid list → bid round → one private no-login link per vendor → vendors price each product in their own unit with discount, note or alternative → compare per gal/lb after discount → award one seller per product → publish so each vendor's link shows only their awards. CSV export, invite and award emails open in your own mail app. |
-| **Irrigation**        | Read-only pivot status from FieldNET, BaseStation3 or AgSense (or a simulator for demos). Weekly on/off schedule per pivot in half-day blocks, scheduled inches vs crop ET with red/yellow/green bands, and a soil water-balance "Suggest" that fills the week.                                                                                                     |
-| **Farm map**          | Import Google My Maps / Earth (KML, KMZ) or GeoJSON; fields coloured by crop with acres, pivot circles, and pins (shops, fuel, pumps…).                                                                                                                                                                                                                             |
-| **Agworld**           | `INTEGRATION_MODE=agworld` syncs seasons and fields (crop, variety, plant date, acres, boundary) into the map and irrigation modules. `standalone` needs nothing.                                                                                                                                                                                                   |
+| Module                | What it does                                                                                                                                                                                                                                                                                                                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Client setup**      | `npm run setup` asks for the client profile, operator password, storage, irrigation system and Agworld token, and writes them to git-ignored files. The Setup page shows what's set and tests each connection.                                                                                                                                                                        |
+| **Storage**           | `local` (JSON files on one always-on machine) or `supabase` (hosted Postgres). Same app either way.                                                                                                                                                                                                                                                                                   |
+| **Input procurement** | The AIO bid format: season bid list → bid round → one private no-login link per vendor → vendors price each product in their own unit with discount, note or alternative → compare per gal/lb after discount → award one seller per product → publish so each vendor's link shows only their awards. CSV export, invite and award emails open in your own mail app.                   |
+| **Irrigation**        | Read-only pivot status from FieldNET, BaseStation3 or AgSense (or a simulator for demos). Weekly on/off schedule per pivot in half-day blocks, scheduled inches vs crop ET with red/yellow/green bands, and a soil water-balance "Suggest" that fills the week.                                                                                                                       |
+| **Farm map**          | Import Google My Maps / Earth (KML, KMZ) or GeoJSON; fields coloured by crop with acres, pivot circles, and pins (shops, fuel, pumps…).                                                                                                                                                                                                                                               |
+| **Potato storage**    | The AIO storage format: sites → bays (pipe count, cwt/pipe, 18 or 9 ft pile, fill date) → the fields stored in each bay by pipe range. Pipe log (hauled / refilled) drives cwt in storage, logged loads give shrink, top/bottom pile temps are graded against your target, plus storage checklists, sprout-inhibitor treatments, inventory by variety and customer, and a CSV export. |
+| **Users**             | Everyone signs in with their own username. Admins add people, set roles (admin or staff), turn accounts off, reset passwords and remove users. Anyone can change their own password under their name in the top bar.                                                                                                                                                                  |
+| **Agworld**           | `INTEGRATION_MODE=agworld` syncs seasons and fields (crop, variety, plant date, acres, boundary) into the map and irrigation modules. `standalone` needs nothing.                                                                                                                                                                                                                     |
 
 ![Bid round](docs/preview/procurement-round.png)
 
@@ -27,7 +29,7 @@ git clone <this repo> client-name && cd client-name
 npm install
 npm run setup     # client profile, operator password, storage, irrigation, Agworld
 npm run check     # confirms every required value is present (never prints them)
-npm run dev       # http://localhost:3000, sign in with the operator password
+npm run dev       # http://localhost:3000, sign in as admin with the password you set
 ```
 
 Then open **Setup** in the app and press **Test connection** for storage, irrigation and Agworld.
@@ -89,7 +91,11 @@ and keeps a locally drawn outline if Agworld has none.
 
 ## Security
 
-- One operator password (scrypt hash in `ADMIN_PASSWORD_HASH`), signed session cookie, 5 tries per 15 minutes.
+- Per-user accounts with scrypt-hashed passwords stored in the client's storage, signed session cookie, 5 tries per 15 minutes.
+  `ADMIN_PASSWORD_HASH` is only for the first sign-in (username `admin`): it creates the admin account, which is asked
+  to set its own password. Changing a password, role or turning someone off signs out their other sessions.
+- Locked out? Delete the rows in the `users` collection (Supabase: `delete from farm_records where collection = 'users'`;
+  local: `data/users.json`) and sign in again as `admin` with the `ADMIN_PASSWORD_HASH` password.
 - Vendor links are random 144-bit codes stored server-side; turning a link off kills it. Vendors only ever see
   their own prices and awards. Links stop accepting prices when the round closes or its due date passes.
 - CSV exports neutralise spreadsheet formulas typed by vendors.
@@ -103,7 +109,7 @@ npm run build
 ```
 
 Code map: `lib/procurement` (bid format and flow), `lib/irrigation` (ET, schedule, water balance, provider
-adapters), `lib/map`, `lib/agworld`, `lib/storage`, `app/` (Next.js pages), `scripts/` (setup tools).
+adapters), `lib/map`, `lib/agworld`, `lib/potato` (storage math and records), `lib/users.js`, `lib/storage`, `app/` (Next.js pages), `scripts/` (setup tools).
 
 To change the bid format, start at `lib/procurement/bid-format.js`.
 

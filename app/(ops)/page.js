@@ -2,8 +2,12 @@ import Link from 'next/link';
 import { config, db, farmToday } from '../../lib/runtime.js';
 import { PROVIDERS } from '../../lib/irrigation/adapters/index.js';
 import { isRoundOpen } from '../../lib/procurement/price-math.js';
+import { yardView } from '../../lib/potato/service.js';
+import { cwt, pct } from '../../lib/potato/math.js';
+import Flash from '../components/flash.js';
 
-export default async function Overview() {
+export default async function Overview({ searchParams }) {
+  const sp = await searchParams;
   const cfg = config();
   const store = db();
   const [rounds, fields, pivots, quotes] = await Promise.all([
@@ -14,10 +18,14 @@ export default async function Overview() {
   ]);
   const today = farmToday();
   const open = rounds.filter((r) => isRoundOpen(r, today));
+  const yard = cfg.modules.potatoStorage ? await yardView(store) : null;
+  const inStorage = yard ? yard.bays.reduce((s, b) => s + b.stats.currentCwt, 0) : 0;
+  const capacity = yard ? yard.bays.reduce((s, b) => s + b.stats.capacityCwt, 0) : 0;
   const acres = Math.round(fields.reduce((s, f) => s + (Number(f.acres) || 0), 0));
 
   return (
     <>
+      <Flash sp={sp} />
       {!cfg.configured && (
         <div className="notice">
           This install is a blank slate. Start on <Link href="/setup">Setup</Link> to name the client, pick storage, irrigation and Agworld.
@@ -66,6 +74,20 @@ export default async function Overview() {
             </p>
             <Link className="btn" href="/map">
               Open map
+            </Link>
+          </div>
+        )}
+        {yard && (
+          <div className="card">
+            <h2>Potato storage</h2>
+            <p className="num" style={{ textAlign: 'left', fontSize: 28, margin: 0 }}>
+              {cwt(inStorage)}
+            </p>
+            <p className="sub">
+              cwt in {yard.bays.length} bay{yard.bays.length === 1 ? '' : 's'} · {pct(capacity ? inStorage / capacity : null)} full
+            </p>
+            <Link className="btn" href="/potato">
+              Open storage
             </Link>
           </div>
         )}

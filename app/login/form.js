@@ -8,8 +8,12 @@ export default function LoginForm() {
     <form action={action} style={{ display: 'grid', gap: 10 }}>
       {state?.error && <div className="notice err">{state.error}</div>}
       <label className="f">
-        Operator password
-        <input type="password" name="password" autoComplete="current-password" required autoFocus />
+        Username
+        <input name="username" autoComplete="username" autoCapitalize="none" required autoFocus />
+      </label>
+      <label className="f">
+        Password
+        <input type="password" name="password" autoComplete="current-password" required />
       </label>
       <button className="primary" type="submit" disabled={pending}>
         {pending ? 'Signing in…' : 'Sign in'}

@@ -25,8 +25,10 @@ describe('security', () => {
 
   it('creates operator sessions only with a real secret', () => {
     const env = { SESSION_SECRET: SECRET };
-    expect(readSession(createSession(env), env)).toMatchObject({ role: 'operator' });
-    expect(() => createSession({ SESSION_SECRET: 'short' })).toThrow(/SESSION_SECRET/);
+    expect(readSession(createSession(env, { uid: 'u1', sv: 2 }), env)).toMatchObject({ role: 'operator', uid: 'u1', sv: 2 });
+    expect(() => createSession({ SESSION_SECRET: 'short' }, { uid: 'u1' })).toThrow(/SESSION_SECRET/);
+    expect(() => createSession(env)).toThrow(/user/);
+    expect(readSession(signToken({ role: 'operator' }, SECRET), env)).toBeNull(); // old single-password cookies
     expect(readSession('nonsense', env)).toBeNull();
   });
 });

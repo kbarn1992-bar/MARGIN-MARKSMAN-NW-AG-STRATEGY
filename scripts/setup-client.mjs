@@ -64,6 +64,7 @@ async function main() {
   prior.modules.procurement = await yes('Use input procurement (bid links)?');
   prior.modules.irrigation = await yes('Use irrigation scheduling?');
   prior.modules.map = await yes('Use the farm map?');
+  prior.modules.potatoStorage = await yes('Use potato storage (cellars, pipes, temps, shrink)?');
 
   console.log('\n— Operator sign-in');
   if (!env.ADMIN_PASSWORD_HASH || (await yes('Set a new operator password?', 'n'))) {

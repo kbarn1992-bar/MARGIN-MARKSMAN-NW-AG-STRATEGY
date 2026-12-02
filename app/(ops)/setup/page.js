@@ -2,6 +2,7 @@ import { config } from '../../../lib/runtime.js';
 import { envStatus } from '../../../lib/config.js';
 import { PROVIDERS } from '../../../lib/irrigation/adapters/index.js';
 import TestButton from './test-button.js';
+import { requireAdmin } from '../../../lib/session.js';
 import { testAgworld, testIrrigation, testStorage } from './actions.js';
 
 function EnvList({ names }) {
@@ -16,7 +17,8 @@ function EnvList({ names }) {
   );
 }
 
-export default function Setup() {
+export default async function Setup() {
+  await requireAdmin();
   const cfg = config();
   const provider = cfg.irrigationProvider;
   const irrEnv = (PROVIDERS[provider]?.env || []).filter((n) => !n.includes('optional')).map((n) => n.split(' ')[0]);
@@ -63,7 +65,15 @@ export default function Setup() {
             )
           </span>
         </p>
-        {cfg.storage.provider === 'supabase' && <EnvList names={['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']} />}
+        {cfg.storage.provider === 'supabase' && (
+          <EnvList
+            names={
+              process.env.SUPABASE_SERVICE_ROLE_KEY
+                ? ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']
+                : ['SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY', 'FARMOS_DB_KEY']
+            }
+          />
+        )}
         <TestButton action={testStorage} />
       </div>
 
@@ -95,6 +105,10 @@ export default function Setup() {
       <div className="card">
         <h2>5. Security</h2>
         <EnvList names={['SESSION_SECRET', 'ADMIN_PASSWORD_HASH', 'APP_BASE_URL']} />
+        <p className="sub">
+          ADMIN_PASSWORD_HASH is only used for the very first sign-in (username <code>admin</code>). After that, people and passwords are
+          managed on the <a href="/users">Users</a> page.
+        </p>
         <p className="sub">Vendor bid links are built from APP_BASE_URL: {cfg.appBaseUrl}</p>
       </div>
     </>

@@ -1,7 +1,9 @@
 'use server';
-import { cookies, headers } from 'next/headers';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { SESSION_COOKIE, SESSION_TTL, createSession, verifyPassword } from '../../lib/security.js';
+import { db } from '../../lib/runtime.js';
+import { authenticate } from '../../lib/users.js';
+import { startSession } from '../../lib/session.js';
 
 // Slow down password guessing: 5 tries per address per 15 minutes (per server process).
 const attempts = new Map();
@@ -15,21 +17,16 @@ export async function signIn(_prev, formData) {
   if (now - rec.since > WINDOW_MS) Object.assign(rec, { n: 0, since: now });
   if (rec.n >= 5) return { error: 'Too many tries. Wait 15 minutes and try again.' };
 
-  if (!process.env.ADMIN_PASSWORD_HASH || !process.env.SESSION_SECRET) {
+  if (!process.env.SESSION_SECRET) {
     return { error: 'This install isn’t set up yet. Run `npm run setup` on the server first.' };
   }
-  if (!verifyPassword(String(formData.get('password') || ''), process.env.ADMIN_PASSWORD_HASH)) {
+  const user = await authenticate(db(), process.env, formData.get('username'), formData.get('password'));
+  if (!user) {
     rec.n++;
     attempts.set(ip, rec);
-    return { error: 'That password isn’t right.' };
+    return { error: 'That username or password isn’t right.' };
   }
   attempts.delete(ip);
-  (await cookies()).set(SESSION_COOKIE, createSession(), {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-    maxAge: SESSION_TTL,
-  });
-  redirect('/');
+  await startSession(user);
+  redirect(user.mustChange ? '/account?msg=' + encodeURIComponent('Welcome. Please set your own password.') : '/');
 }

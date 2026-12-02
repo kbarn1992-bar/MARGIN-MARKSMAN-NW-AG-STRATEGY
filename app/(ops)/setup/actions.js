@@ -1,5 +1,5 @@
 'use server';
-import { requireOperator } from '../../../lib/session.js';
+import { requireAdmin } from '../../../lib/session.js';
 import { agworld, db, irrigation } from '../../../lib/runtime.js';
 import { createAgworldClient } from '../../../lib/agworld/client.js';
 
@@ -12,18 +12,18 @@ const safe = async (fn) => {
 };
 
 export async function testStorage() {
-  await requireOperator();
+  await requireAdmin();
   return safe(() => db().ping());
 }
 
 export async function testIrrigation() {
-  await requireOperator();
+  await requireAdmin();
   const adapter = irrigation();
   if (!adapter) return { ok: false, detail: 'No irrigation provider chosen (IRRIGATION_PROVIDER=none).' };
   return safe(() => adapter.testConnection());
 }
 
 export async function testAgworld() {
-  await requireOperator();
+  await requireAdmin();
   return safe(() => (agworld() || createAgworldClient()).testConnection());
 }

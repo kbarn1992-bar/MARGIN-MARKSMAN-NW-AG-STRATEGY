@@ -17,7 +17,7 @@ describe('client config', () => {
       env: { STORAGE_PROVIDER: 'supabase', IRRIGATION_PROVIDER: 'FieldNET', INTEGRATION_MODE: 'agworld', APP_BASE_URL: 'https://x.test/' },
     });
     expect(cfg.configured).toBe(true);
-    expect(cfg.modules).toEqual({ procurement: true, irrigation: true, map: false });
+    expect(cfg.modules).toEqual({ procurement: true, irrigation: true, map: false, potatoStorage: true });
     expect(cfg.storage.provider).toBe('supabase');
     expect(cfg.irrigationProvider).toBe('fieldnet');
     expect(cfg.integrationMode).toBe('agworld');

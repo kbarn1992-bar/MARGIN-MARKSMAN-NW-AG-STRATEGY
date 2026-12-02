@@ -12,7 +12,8 @@
   "modules": {
     "procurement": true,
     "irrigation": true,
-    "map": true
+    "map": true,
+    "potatoStorage": true
   },
   "procurement": {
     "currency": "USD"
@@ -26,8 +27,30 @@
     "alfalfaToGrassRatio": 1.2
   },
   "map": {
-    "center": [44.0, -116.0],
+    "center": [
+      44.0,
+      -116.0
+    ],
     "zoom": 11,
     "basemap": "esri-imagery"
+  },
+  "potatoStorage": {
+    "checklist": [
+      "Fans running",
+      "Doors / curtains sealed",
+      "Signs of rot or pests",
+      "Condensation / humidity ok",
+      "Temperature within target"
+    ],
+    "products": [
+      "Sprout Nip"
+    ],
+    "tempTargets": {
+      "curingDays": 30,
+      "targetDeltaF": 1.5,
+      "tightBelowF": 0.5,
+      "wideAboveF": 3,
+      "wideCuringAboveF": 7
+    }
   }
 }
